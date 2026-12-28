@@ -3,124 +3,446 @@
 
 ## 1. Research design
 
-The Randstad Living Index is an exploratory spatial analysis of urban living conditions in six Dutch municipalities: Amsterdam, Delft, Den Haag, Leiden, Rotterdam, and Utrecht.
+The Randstad Living Index is an exploratory GIS and quantitative comparison of urban living conditions in five selected Dutch municipalities.
 
-The project combines quantitative spatial data with an explicitly preference-based conception of urban livability.
+The project asks:
 
-Its central methodological distinction is between **measurable urban characteristics** and **subjective judgments about which characteristics matter most**.
+> Which municipality performs best across five personally prioritized dimensions of urban living, and how do the spatial conditions behind these results vary across neighborhoods?
 
-The data can be collected and analyzed systematically, but the choice of indicators, classification thresholds, geographic units, and relative importance of different urban qualities involves judgment.
+The index distinguishes between two elements:
 
-The project therefore aims for transparency and reproducibility rather than claiming to produce a universal ranking of the best cities.
+1. **Empirical measurements**, obtained from geographic and statistical datasets.
+2. **Analytical preferences**, which determine indicator selection, category weighting, and the final ranking procedure.
+
+The resulting index is reproducible and transparent, but it is not value-neutral or universally applicable.
 
 ## 2. Geographic scope
 
-The study covers six municipalities in the Randstad.
+Five municipalities participate in the final ranking:
 
-The municipality is the primary unit for city-level comparison, while CBS neighborhoods (*buurten*) are used for finer-grained spatial analysis where suitable data are available.
+- Delft (GM0503)
+- Den Haag (GM0518)
+- Leiden (GM0546)
+- Rotterdam (GM0599)
+- Utrecht (GM0344)
 
-Amsterdam serves as a contextual benchmark and is excluded from the proposed final composite ranking.
+Amsterdam (GM0363) is included for comparison but does not receive category positions or an overall rank.
 
-Neighborhood-level findings should not automatically be interpreted as characteristics of individual residents.
+Municipalities are evaluated using their complete official boundaries, not just historic centers, dense urban districts, or areas close to major railway stations.
 
-## 3. Analytical tools
+Neighborhood-level analysis uses CBS *buurten*.
 
-### QGIS
+The spatial data are processed in **Amersfoort / RD New (EPSG:28992)** where appropriate.
 
-QGIS is used for geographic data management, spatial joins, neighborhood-level analysis, thematic mapping, and map production.
+### Population weighting
 
-The spatial workflow uses the Dutch national coordinate reference system, **Amersfoort / RD New (EPSG:28992)**.
+For suitable accessibility indicators, municipal estimates are calculated using neighborhood residential population:
 
-### R
+\[
+D_c = \frac{\sum_b P_b D_b}{\sum_b P_b}
+\]
 
-R is used for data processing, statistical summaries, comparisons between municipalities, and the production of analytical visualizations.
+Where:
 
-Where indicators are ultimately incorporated into a composite score, their calculations and normalization should be reproducible through documented R code.
+- \(D_c\) = estimated accessibility distance for municipality \(c\).
+- \(P_b\) = recorded residential population of neighborhood \(b\).
+- \(D_b\) = reported accessibility distance for neighborhood \(b\).
 
-## 4. Spatial analyses
+Only neighborhoods with valid, positive populations and valid nonnegative distances are included.
 
-### Public transport proximity
+This is important for municipalities such as Rotterdam, whose boundaries contain extensive industrial and port areas.
 
-Neighborhood-level public transport access is examined using distances to transit stops.
+Uninhabited neighborhoods contribute no weight to population-weighted municipal accessibility estimates. Sparsely populated neighborhoods contribute in proportion to their residents, not their land area.
 
-One published analysis distinguishes neighborhoods within 400 metres of a stop, those between 400 and 800 metres, and neighborhoods farther than 800 metres. The latter are further distinguished by population size.
+The calculation is not restricted to the municipality's inner city. It represents a municipal resident-weighted average.
 
-These thresholds are analytical screening categories rather than universal standards of adequate public transport accessibility.
+Population-weighted aggregation does not eliminate ecological bias or reveal accessibility for every individual household.
 
-### Overlapping accessibility disadvantages
+## 3. Data quality and validation
 
-A separate exploratory analysis identifies neighborhoods potentially experiencing both poorer GP accessibility and weaker access to frequent public transport.
+The primary accessibility analysis uses the CBS Wijk- en Buurtkaart 2024 version 3 and its associated municipal and neighborhood attributes.
 
-The map's screening rules identify a GP accessibility gap of at least 0.5 km above the relevant municipal mean and a transit gap exceeding 800 metres from a stop averaging at least four scheduled departures per hour.
+The processed study dataset contains 978 neighborhoods across six municipalities, including the Amsterdam benchmark.
 
-These measures should not be interpreted as proof that individual residents lack healthcare or public transport access.
+The original R workflow:
 
-### Housing values and income composition
+- Identifies six municipalities using official municipality codes.
+- Excludes invalid, suppressed, or nonpositive population observations.
+- Excludes unavailable or negative accessibility measurements.
+- Computes residential population-weighted municipal estimates.
+- Checks valid population coverage.
+- Compares estimated municipal values against reported CBS municipal values.
 
-Housing values and the prevalence of lower-income households are compared geographically to identify neighborhoods where relatively high housing values coincide with a greater presence of lower-income households.
+The recorded municipal estimates agree closely with published municipal distances, generally within the precision of values reported to one decimal kilometer.
 
-This is an area-level comparison, not a direct measure of individual housing affordability or financial hardship.
+A minimum of 90% valid population coverage is required for scoring. The completed accessibility datasets report coverage above 99.98% in the six-city comparison.
 
-### Housing values and family presence
+These checks establish internal consistency and close agreement with the saved official figures. They do not constitute a complete independent audit of every upstream source observation.
 
-Neighborhood housing values are also examined in relation to the presence of households with children.
+## 4. The five categories
 
-The analysis explores how different combinations of housing values and household composition vary across municipalities.
+Each category contributes **20%** to the overall index.
 
-These relationships are descriptive and do not establish causal effects of housing costs on household formation.
+| Category | Weight | Indicators |
+|---|---:|---|
+| Walkable Access | 20% | Four everyday-destination proximity measures |
+| Housing Affordability | 20% | One home price-to-income ratio |
+| Public Transportation | 20% | Frequent-stop access, service intensity, and off-peak availability |
+| Social & Cultural Access | 20% | Six amenity proximity measures |
+| Family Services | 20% | Childcare, primary schools, and secondary schools |
 
-### Social and cultural venues
+The five parent categories are weighted equally.
 
-The distribution of social and cultural amenities is examined using geographic venue counts and population-normalized comparisons.
+Individual indicators are ranked separately before aggregation. For the transit category, the three established subdimensions use their documented weights from the GTFS analysis.
 
-Venue presence is used as a proxy for certain forms of urban liveliness, but does not capture the quality, accessibility, opening hours, affordability, or cultural relevance of individual venues.
+### 4.1 Walkable Access
 
-## 5. Proposed composite index
+Four CBS residential accessibility indicators are used:
 
-The planned Randstad Living Index uses five dimensions:
+1. Distance to the nearest large supermarket.
+2. Distance to the nearest other daily-goods shop.
+3. Distance to the nearest GP practice.
+4. Distance to the nearest pharmacy.
 
-| Dimension | Proposed weight |
+Each indicator contributes equally to the category's mean indicator rank.
+
+Lower distance is preferable.
+
+CBS proximity measurements describe travel distance over its underlying road network. They are **not measurements of actual pedestrian routes** or of the pedestrian experience.
+
+The category is therefore labeled **Walkable Access** rather than a comprehensive walkability score.
+
+It does not independently measure sidewalks, traffic safety, street connectivity, crossing quality, cycling facilities, or perceived walkability.
+
+### 4.2 Housing Affordability
+
+The housing indicator compares:
+
+- Mean transaction price of existing homes sold in 2024.
+- Median annual disposable household income in 2024.
+
+The ratio is:
+
+\[
+H_c =
+\frac{\text{Mean sold-home price}_c}
+{\text{Median annual disposable household income}_c}
+\]
+
+Lower ratios receive better category positions.
+
+The underlying CBS price measure comes from table 83625NED. The income measure comes from table 86380NED, using private households excluding student households and the table's 2026 municipality classification.
+
+Income values reported in thousands of euros are converted to euros before the ratio is calculated.
+
+This is a descriptive purchase-price-to-local-income comparison, not a complete housing affordability assessment.
+
+It does not account for:
+
+- Mortgage rates or lending restrictions.
+- Household savings or wealth.
+- Housing size and quality.
+- Rental housing affordability.
+- Differences in the mix of homes sold.
+- Income earned elsewhere in the regional labor market.
+
+### 4.3 Public Transportation
+
+The transit category uses processed GTFS stop-level timetable information for 2027 and 2024 CBS municipal and neighborhood population geography.
+
+Three time periods are represented:
+
+- Weekday morning.
+- Weekday evening.
+- Saturday midday.
+
+The analysis includes scheduled bus, tram/light-rail, metro, and rail service represented in the processed GTFS feed.
+
+The three transit dimensions are:
+
+| Dimension | Internal weight |
 |---|---:|
-| Walkability | 20% |
-| Affordability and value | 20% |
-| Public transportation | 20% |
-| Liveliness | 20% |
-| Sustainability and environment | 20% |
+| Frequent-stop accessibility | 40% |
+| Scheduled service intensity per resident | 40% |
+| Evening/weekend frequent-stop availability | 20% |
 
-The proposed framework reflects the author's preferences for accessible, active, socially engaging, and environmentally sustainable urban environments.
+These weights determine the transit category ranking. The completed category then contributes 20% to the overall Living Index.
 
-The final indicator set, normalization method, treatment of missing data, and aggregation procedure have not yet been finalized.
+**Frequent-stop accessibility**
 
-**No final composite scores or overall city rankings are claimed at this stage.**
+A stop is treated as frequent when it has at least four scheduled departures per hour in the relevant period.
 
-## 6. Data sources and temporal coverage
+For each populated neighborhood, an internal representative point is constructed.
 
-The project prioritizes official Dutch statistical and geographic information, particularly Statistics Netherlands (CBS) neighborhood and municipal datasets.
+The method estimates the share of neighborhood residents assigned to a point within 500 meters straight-line distance of a qualifying stop.
 
-Other datasets supplement official statistics where necessary, including public transport schedules and amenity locations.
+All regional stops are eligible, including stops immediately outside a municipality boundary.
 
-Because the analyses may combine datasets from different years, reference periods and extraction dates must be recorded individually.
+This is a neighborhood-point approximation, **not** an exact percentage of households within a 500-meter walking route.
 
-See [SOURCES.md](SOURCES.md) for the evolving source inventory.
+**Service intensity**
 
-## 7. Interpretation and limitations
+Scheduled departures per hour at stops within each municipality are summed and divided by the municipality's resident population, expressed per 1,000 residents.
 
-The analyses are subject to several limitations:
+This avoids directly ranking cities by their absolute stop or departure counts.
 
-- **Subjective priorities:** Different choices of indicators or weights could produce different conclusions.
-- **Spatial aggregation:** Municipal and neighborhood averages may conceal within-area inequalities.
-- **Proxy measurements:** Proximity to a service does not necessarily imply usable access to that service.
-- **Temporal differences:** Data sources may represent different years or observation periods.
-- **Coverage and completeness:** Some geographic datasets may omit informal, temporary, or newly established services.
-- **Geographic boundaries:** Municipal boundaries do not necessarily reflect functional urban areas or everyday travel patterns.
-- **Causal interpretation:** Observed geographic relationships should not be interpreted as causal without an appropriate research design.
+However, a vehicle contributes a departure at each stop along its route. These measurements therefore represent stop-level service supply, not distinct vehicle journeys or transport capacity.
 
-## 8. Reproducibility and future improvements
+**Off-peak availability**
 
-The project is being developed incrementally.
+Evening and Saturday frequent-stop accessibility are averaged to evaluate service availability outside weekday morning commuting conditions.
 
-Future documentation will include more precise source references, field definitions, indicator formulas, data-processing steps, and reproducible scripts where appropriate.
+This overlaps conceptually with the accessibility dimension, which also includes evening and Saturday values. Alternative-weight calculations were therefore examined in the transit analysis.
 
-The proposed city scoreboard will be accompanied by a clear explanation of its normalization, weighting, aggregation, and sensitivity-testing procedures.
+**Transit ranking**
 
-Selected maps may also receive further cartographic refinements without changing the underlying analytical objectives.
+The five municipalities are ranked on each of the three dimensions.
+
+Their weighted transit ranks are combined using the 40/40/20 scheme.
+
+The resulting transit positions are incorporated into the final index.
+
+The method does not directly measure door-to-door travel time, transfers, service reliability, crowding, ticket prices, or the number of useful destinations reachable.
+
+### 4.4 Social & Cultural Access
+
+Six CBS accessibility indicators are included:
+
+1. Cafés.
+2. Restaurants.
+3. Libraries.
+4. Museums.
+5. Cinemas.
+6. Performing-arts venues.
+
+Each indicator contributes equally to the category's mean indicator rank.
+
+Lower population-weighted residential distance is preferred.
+
+This category does **not** claim to measure a city's complete social or cultural vitality.
+
+In particular, it does not directly measure:
+
+- Venue quality or popularity.
+- Number of alternative venues within reach.
+- Late-night opening hours.
+- Frequency or diversity of cultural events.
+- Social interaction or community participation.
+- Prices or admission fees.
+
+For this reason, **Social & Cultural Access** is more accurate than the broader term *Liveliness*.
+
+### 4.5 Family Services
+
+Three CBS residential accessibility indicators are used:
+
+1. Childcare facilities.
+2. Primary schools.
+3. Secondary schools.
+
+Each indicator contributes equally to the category's mean indicator rank.
+
+Lower distance is preferred.
+
+These are resident-weighted proximity statistics, not measurements restricted to households with children.
+
+The category does not measure service quality, available childcare places, school admissions, educational outcomes, teaching language, or actual family-specific demand.
+
+School-related figures must also be interpreted with their official reference-year and school-year definitions.
+
+## 5. Ranking and aggregation
+
+### 5.1 Indicator ranks
+
+Within the five scored municipalities, every selected indicator is ranked from 1 to 5.
+
+For distance-based indicators, lower values are better.
+
+For the housing price-to-income ratio, lower values are better.
+
+For the transit dimensions, higher service or coverage values are better.
+
+The Amsterdam benchmark is excluded before calculating these positions.
+
+### 5.2 Category ranks
+
+Within the three multi-indicator CBS accessibility categories, the mean of the individual indicator ranks is calculated.
+
+Cities are then ordered by this mean.
+
+A lower mean indicator rank corresponds to a better category position.
+
+If two municipalities have the same mean indicator rank, the lower unrounded mean raw amenity distance is used as the secondary tiebreaker.
+
+The final alphabetical order is used only if both numerical measures remain tied.
+
+These tiebreakers are transparent ordering conventions. They do not imply that very small distance differences are substantively important.
+
+Housing uses its single ratio directly.
+
+Public transportation uses the completed weighted transit ranking.
+
+Every municipality consequently receives one whole-number position, 1 through 5, in each of the five parent categories.
+
+### 5.3 Overall ranking
+
+The overall composite value is the arithmetic mean of the five category positions:
+
+\[
+R_c =
+\frac{
+r_{c,1} + r_{c,2} + r_{c,3} +
+r_{c,4} + r_{c,5}
+}{5}
+\]
+
+Where \(r_{c,k}\) is municipality \(c\)'s position in category \(k\).
+
+**The lowest mean category rank wins.**
+
+Overall ties are resolved in this order:
+
+1. Most first-place category finishes.
+2. Most second-place category finishes.
+3. Most third-place category finishes.
+4. Alphabetical order, if still tied.
+
+Utrecht and Leiden both have a mean category rank of 4.00. Utrecht finishes fourth because it has a second-place category result, while Leiden has none.
+
+### 5.4 Why relative ranks are used
+
+The project originally explored min-max normalized scores.
+
+Those scores were not retained because they could exaggerate minor differences, assigning zero to the lowest-ranked city even when its absolute accessibility was relatively good.
+
+The final framework uses straightforward comparative ranks instead.
+
+A category position of 5 therefore does not indicate objectively poor quality. It indicates the weakest performance within this particular five-city group and defined indicator set.
+
+No separate absolute score out of 10 is claimed.
+
+This approach improves interpretability but also loses information about the magnitude of the differences. Raw indicator measurements are retained to address that limitation.
+
+## 6. Sensitivity analysis
+
+The final analysis uses six weighting scenarios:
+
+- Baseline: five categories weighted 20% each.
+- Walkable Access emphasis: 40% for Walkable Access, 15% each for the others.
+- Housing Affordability emphasis: 40% for housing, 15% each for the others.
+- Public Transportation emphasis: 40% for transit, 15% each for the others.
+- Social & Cultural Access emphasis: 40% for social/cultural access, 15% each for the others.
+- Family Services emphasis: 40% for family services, 15% each for the others.
+
+The full overall ranking is recalculated for each scenario.
+
+The minimum and maximum resulting position for each municipality are reported in the outputs.
+
+This is a limited deterministic sensitivity test, not a statistical confidence interval or proof that the results are independent of methodological choices.
+
+Transit also has a separate internal weighting sensitivity analysis.
+
+## 7. Supporting spatial analyses
+
+The five published QGIS maps examine neighborhood-level patterns that are not always visible in city averages.
+
+They include:
+
+- Transit access and proximity gaps.
+- Overlapping GP and transit accessibility disadvantages.
+- Housing value and income mismatches.
+- Family household presence relative to housing values.
+- Social and cultural venue concentration.
+
+The original R figures provide direct comparisons of municipal measurements.
+
+These visualizations support the research interpretation without being treated as separate additional category weights.
+
+A municipality can have a strong average score while containing neighborhoods with poor access to particular services.
+
+## 8. Data sources and reference years
+
+Primary sources include:
+
+- CBS Wijk- en Buurtkaart 2024 version 3.
+- CBS 2024 proximity indicators.
+- CBS StatLine table 83625NED for sold-home prices.
+- CBS StatLine table 86380NED for household income.
+- Processed GTFS timetable and stop-frequency data for 2027.
+
+The index combines different reference years.
+
+In particular, transit describes the analyzed 2027 timetable periods, whereas its demographic denominators and the principal CBS accessibility indicators are based on 2024 data.
+
+These are not simultaneous observations.
+
+See [SOURCES.md](SOURCES.md) for source links, processing details, and reproducibility notes.
+
+## 9. Main limitations
+
+**Comparative scope:** Only five selected municipalities are ranked. Results cannot automatically be generalized to other Dutch cities.
+
+**Subjectivity:** The categories, indicator choices, tiebreakers, and equal parent-category weights are analytical decisions.
+
+**Spatial aggregation:** Population-weighted municipal averages conceal inequalities between neighborhoods and residents.
+
+**Proximity versus experience:** Being near an amenity does not imply convenient, affordable, high-quality, or personally suitable access.
+
+**Housing:** The selected ratio does not measure all forms of affordability.
+
+**Transit:** Scheduled service is a supply measure and does not establish reliability or useful journey opportunities.
+
+**Temporal consistency:** Reference years and source vintages differ.
+
+**Indicator completeness:** Street design, employment opportunities, perceived safety, rental prices, venue choice, and environmental quality are not fully represented in the scored categories.
+
+**Ecological interpretation:** Area-level relationships do not establish outcomes for particular individuals.
+
+**Causal interpretation:** Descriptive spatial comparisons do not demonstrate causal relationships.
+
+## 10. Sustainability and exclusions
+
+Environmental sustainability is not a separate scored category in the finalized framework.
+
+The project is relevant to sustainable urbanism through its emphasis on local accessibility, services, and public transportation.
+
+However, it does not directly quantify air pollution, greenhouse gas emissions, urban vegetation, biodiversity, or resource consumption.
+
+Other excluded or context-only measures include:
+
+- Parks and green-space access.
+- Rental affordability.
+- Late-night venue opening hours.
+- Meetup participation.
+- Public transport fares.
+- Crime and perceived safety.
+- Employment opportunities.
+- International rail and airport connectivity.
+
+These exclusions reflect data availability, methodological comparability, and the project's deliberately bounded scope.
+
+They should not be interpreted as evidence that the excluded conditions are unimportant.
+
+## 11. Reproducibility
+
+The final five-category ranking is generated by:
+
+[`scripts/21_final_randstad_living_index.R`](scripts/21_final_randstad_living_index.R)
+
+The script reads the existing derived accessibility, housing, family-services, and transit results.
+
+It then:
+
+1. Validates the inputs.
+2. Reconstructs indicator ranks.
+3. Calculates whole-number category positions.
+4. Applies the equal-weight overall method.
+5. Records category tiebreakers.
+6. Tests alternative category weights.
+7. Exports final CSV tables and PNG/PDF graphics.
+
+The final ranking calculation is reproducible from its published derived inputs.
+
+Recreating all upstream spatial and GTFS datasets requires the original geographic data and timetable-processing workflows.
+
+This project is intended as a transparent, critical GIS and quantitative research exercise rather than an official livability classification.
