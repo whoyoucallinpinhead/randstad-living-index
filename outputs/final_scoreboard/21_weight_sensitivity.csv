@@ -1,0 +1,31 @@
+"scenario","city","weighted_mean_rank","overall_position"
+"Equal 20% weights","Den Haag",1.4,1
+"Equal 20% weights","Delft",2.6,2
+"Equal 20% weights","Rotterdam",3,3
+"Equal 20% weights","Utrecht",4,4
+"Equal 20% weights","Leiden",4,5
+"Emphasize Walkable Access","Den Haag",1.3,1
+"Emphasize Walkable Access","Delft",2.7,2
+"Emphasize Walkable Access","Rotterdam",2.75,3
+"Emphasize Walkable Access","Utrecht",4.25,5
+"Emphasize Walkable Access","Leiden",4,4
+"Emphasize Housing Affordability","Den Haag",1.8,1
+"Emphasize Housing Affordability","Delft",2.2,2
+"Emphasize Housing Affordability","Rotterdam",2.75,3
+"Emphasize Housing Affordability","Utrecht",4.25,5
+"Emphasize Housing Affordability","Leiden",4,4
+"Emphasize Public Transportation","Den Haag",1.3,1
+"Emphasize Public Transportation","Delft",3.2,3
+"Emphasize Public Transportation","Rotterdam",3,2
+"Emphasize Public Transportation","Utrecht",3.5,4
+"Emphasize Public Transportation","Leiden",4,5
+"Emphasize Social & Cultural Access","Den Haag",1.3,1
+"Emphasize Social & Cultural Access","Delft",2.45,2
+"Emphasize Social & Cultural Access","Rotterdam",3.5,3
+"Emphasize Social & Cultural Access","Utrecht",4,5
+"Emphasize Social & Cultural Access","Leiden",3.75,4
+"Emphasize Family Services","Den Haag",1.3,1
+"Emphasize Family Services","Delft",2.45,2
+"Emphasize Family Services","Rotterdam",3,3
+"Emphasize Family Services","Utrecht",4,4
+"Emphasize Family Services","Leiden",4.25,5

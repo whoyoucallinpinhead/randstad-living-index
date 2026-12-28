@@ -1,0 +1,47 @@
+RANDSTAD LIVING INDEX
+FINAL FIVE-CATEGORY METHODOLOGY
+
+1. Walkable Access — 20%
+2. Housing Affordability — 20%
+3. Public Transportation — 20%
+4. Social & Cultural Access — 20%
+5. Family Services — 20%
+
+Five ranked municipalities:
+Delft, Den Haag, Leiden, Rotterdam, Utrecht
+Amsterdam is an unscored benchmark.
+
+CBS ACCESSIBILITY:
+Rank each selected population-weighted
+amenity distance from 1 to 5.
+Average indicator ranks within a category.
+Break ties using mean raw amenity distance.
+
+HOUSING:
+Average 2024 sold-home transaction price
+divided by median disposable household income.
+Lowest ratio is ranked first.
+
+TRANSIT:
+Existing Script 19 category ranking.
+Frequent-stop accessibility: 40%.
+Stop-level service intensity: 40%.
+Off-peak availability: 20%.
+
+FINAL RANK:
+Mean of the five category positions.
+Lowest mean wins.
+Ties resolved by first-place finishes,
+then second-place, then third-place,
+then alphabetically.
+
+All five category weights are equal.
+No 0-100 or out-of-10 quality scores.
+
+LIMITATIONS:
+2024 CBS data and 2027 transit schedules.
+Accessibility measures are proxies.
+Transit uses neighborhood representative points
+and stop-level scheduled departure rates.
+Category ranks are comparative, not absolute.
+See METHODOLOGY.md and SOURCES.md.

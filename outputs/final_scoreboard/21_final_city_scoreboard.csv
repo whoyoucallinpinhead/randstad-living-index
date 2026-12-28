@@ -1,0 +1,6 @@
+"final_rank","city","Walkable Access","Housing Affordability","Public Transportation","Social & Cultural Access","Family Services","mean_category_rank","first_places","second_places","third_places","sensitivity_rank_range"
+1,"Den Haag",1,3,1,1,1,1.4,4,0,1,"1-1"
+2,"Delft",3,1,5,2,2,2.6,1,2,1,"2-3"
+3,"Rotterdam",2,2,3,5,3,3,0,2,2,"2-3"
+4,"Utrecht",5,5,2,4,4,4,0,1,0,"4-5"
+5,"Leiden",4,4,4,3,5,4,0,0,1,"4-5"
