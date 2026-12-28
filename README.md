@@ -17,9 +17,9 @@ The central research question is:
 
 > Which of five selected Randstad municipalities performs best across walkable access, housing affordability, public transportation, social and cultural access, and family services?
 
-The project also examines the spatial differences hidden behind municipal averages, including inequalities in access to services, transportation, and housing opportunities.
+The project also examines spatial differences hidden behind municipal averages, including inequalities in access to services, transportation, and housing opportunities.
 
-Rather than claiming to identify the universally best city, the index demonstrates how objectively measured conditions can be combined through an explicitly subjective evaluation framework.
+Rather than claiming to identify the universally best city, the index demonstrates how measured conditions can be combined through an explicitly subjective evaluation framework.
 
 ## Study area
 
@@ -39,7 +39,7 @@ The study uses official municipal boundaries and neighborhood-level (*buurt*) ge
 
 The five categories each contribute **20%** to the overall index.
 
-Each municipality receives a relative position from 1 (best among the five) to 5 within each category. The overall ranking is determined by the average of these five category positions.
+Each municipality receives a relative position from 1 (best among the five) to 5 within each category. The overall ranking is determined by the average of these five category positions, with documented tiebreakers.
 
 | Overall rank | Municipality | Walkable Access | Housing Affordability | Public Transportation | Social & Cultural Access | Family Services | Mean rank |
 |---:|---|---:|---:|---:|---:|---:|---:|
@@ -51,21 +51,25 @@ Each municipality receives a relative position from 1 (best among the five) to 5
 
 **Interpretation:** Den Haag performs particularly strongly under the selected indicators and weights, finishing first in four of the five categories. Delft performs strongly on housing affordability and family-service accessibility. Rotterdam performs relatively well on walkable access and housing affordability.
 
-Utrecht and Leiden have identical mean category ranks. Utrecht places fourth under the published tiebreaking rules because it has a second-place category finish.
+Utrecht and Leiden have identical mean category ranks. Utrecht places fourth under the published tiebreaking rules because it has one second-place category finish, while Leiden has none.
 
-**Important:** These are relative rankings within a selected group of five municipalities. A fifth-place walkability ranking does not mean that a city has poor walkability in absolute terms.
+**Important:** These are relative rankings within a selected group of five municipalities. A fifth-place ranking does not necessarily mean that a city performs poorly in absolute terms.
 
 ### Final category scoreboard
+
+The primary summary figure combines all five category rankings with the overall results.
 
 ![Final Randstad Living Index category scoreboard](outputs/final_scoreboard/21_category_scoreboard.png)
 
 [View the full-resolution category scoreboard (PDF)](outputs/final_scoreboard/21_category_scoreboard.pdf)
 
-### Overall ranking
+### Five cities, five different profiles
 
-![Overall Randstad Living Index ranking](outputs/final_scoreboard/21_overall_ranking.png)
+The companion visualization summarizes each municipality's relative strengths and trade-offs, illustrating how different urban priorities can lead to different interpretations of the results.
 
-[View the overall ranking (PDF)](outputs/final_scoreboard/21_overall_ranking.pdf)
+![Five Randstad Cities, Five Different Profiles](outputs/final_scoreboard/22_city_strengths_tradeoffs.png)
+
+[View the city profiles (PDF)](outputs/final_scoreboard/22_city_strengths_tradeoffs.pdf)
 
 ### Downloadable analytical results
 
@@ -74,6 +78,8 @@ Utrecht and Leiden have identical mean category ranks. Utrecht places fourth und
 - [Individual indicator values and ranks (CSV)](outputs/final_scoreboard/21_indicator_rank_details.csv)
 - [Ranking sensitivity analysis (CSV)](outputs/final_scoreboard/21_weight_sensitivity.csv)
 - [Tiebreaking audit (CSV)](outputs/final_scoreboard/21_rank_tiebreakers.csv)
+- [City strengths and trade-offs (CSV)](outputs/final_scoreboard/22_city_strengths_tradeoffs.csv)
+- [Final methodology snapshot (TXT)](outputs/final_scoreboard/21_methodology_snapshot.txt)
 
 ## The five categories
 
@@ -81,7 +87,7 @@ Utrecht and Leiden have identical mean category ranks. Utrecht places fourth und
 |---|---:|---|
 | **Walkable Access** | 20% | Residential proximity to supermarkets, daily-goods shops, GP practices, and pharmacies |
 | **Housing Affordability** | 20% | Mean sold-home transaction price relative to median disposable household income |
-| **Public Transportation** | 20% | Frequent-service accessibility, scheduled service per resident, and evening/weekend availability |
+| **Public Transportation** | 20% | Frequent-service accessibility, scheduled service per resident, and off-peak availability |
 | **Social & Cultural Access** | 20% | Residential proximity to cafés, restaurants, libraries, museums, cinemas, and performing-arts venues |
 | **Family Services** | 20% | Residential proximity to childcare facilities, primary schools, and secondary schools |
 
@@ -107,13 +113,13 @@ These maps illustrate spatial patterns and inequalities. They are supporting ana
 
 ## R visualizations
 
-Nine analytical figures were produced in R, including five updated high-resolution comparison charts and four supporting accessibility and transport analyses.
+The project includes quantitative comparison charts, supporting accessibility and transport figures, and the final scoreboard and city-profile graphics.
 
-[**Browse all R visualizations (PNG and PDF)**](R%20Plots/)
+[**Browse the R visualizations (PNG and PDF)**](R%20Plots/)
 
-### Updated city comparison charts
+### City comparison charts
 
-These figures present the underlying municipal measurements used to assess urban living conditions.
+These figures present underlying municipal measurements used to assess urban living conditions.
 
 - [Everyday access across the Randstad](R%20Plots/walkable_access_2024.png)
 - [Housing affordability across the Randstad](R%20Plots/housing_affordability_2024.png)
@@ -123,24 +129,24 @@ These figures present the underlying municipal measurements used to assess urban
 
 ### Additional analytical figures
 
-The four retained PDF figures examine café accessibility, rail-station accessibility, transit coverage and service intensity, and Saturday transit service.
+Supporting figures examine café accessibility, rail-station accessibility, transit coverage and service intensity, and Saturday transit service.
 
-The two final ranking graphics are presented separately in the Final results section above.
+The final composite scoreboard and city profiles are presented separately in the Final results section above.
 
-The purpose of these figures is to retain the original quantitative measurements alongside the composite ranking, rather than presenting city positions without supporting evidence.
+Together, these figures retain the original quantitative measurements alongside the composite ranking, rather than presenting city positions without supporting evidence.
 
 ## Data and methodology
 
 The project combines **Statistics Netherlands (CBS)** municipal and neighborhood data with processed scheduled public transport data.
 
-Main analytical components:
+### QGIS
 
-**QGIS**
 - Geographic data preparation.
 - Neighborhood and municipal spatial comparisons.
 - Geographic joins, proximity analysis, and thematic maps.
 
-**R**
+### R
+
 - Population-weighted municipal accessibility summaries.
 - Data validation and indicator ranking.
 - GTFS service-frequency analysis.
@@ -149,7 +155,7 @@ Main analytical components:
 
 Accessibility indicators use neighborhood residential population weights. Consequently, uninhabited industrial and port neighborhoods are not treated as equally important as residential neighborhoods when calculating municipal accessibility averages.
 
-The primary accessibility indicators come from the CBS 2024 geography and associated published proximity fields. The public transport analysis uses processed 2027 schedules with 2024 population geography.
+The primary accessibility indicators come from CBS 2024 geography and associated published proximity fields. The public transport analysis uses processed 2027 schedules with 2024 population geography.
 
 See:
 
@@ -158,24 +164,34 @@ See:
 
 ## Reproducibility
 
-The final ranking procedure is implemented in:
+The repository includes the R scripts used for analysis, validation, ranking, and visualization.
+
+[**Browse the R scripts**](scripts/)
+
+The final composite ranking is implemented in:
 
 [`scripts/21_final_randstad_living_index.R`](scripts/21_final_randstad_living_index.R)
 
-It reads the published derived input tables and regenerates the final rankings, sensitivity analysis, and graphics.
+The city strengths and trade-offs visualization is implemented in:
 
-The final scoring procedure is reproducible from these inputs. Recreating the upstream geographic and GTFS datasets from scratch also requires the original source data and processing workflows.
+[`scripts/22_city_strengths_tradeoffs.R`](scripts/22_city_strengths_tradeoffs.R)
+
+Script 21 calculates category and overall rankings, produces the final scoreboard, and exports the associated analytical tables. Script 22 uses those results to generate the city-profile visualization.
 
 ### Running the final analysis in R
 
-From the repository root, with the published input tables in their documented folders:
+The scripts use project-relative paths. To rerun them, place the required derived input datasets in the folder structure specified by the scripts and run the analysis from the project root.
 
 ```r
 install.packages("ggplot2")
+
 source("scripts/21_final_randstad_living_index.R")
+source("scripts/22_city_strengths_tradeoffs.R")
 ```
 
-Outputs are saved to `outputs/final_scoreboard/`.
+Outputs are written to `outputs/final_scoreboard/`.
+
+**Reproducibility scope:** The repository publishes the final analytical results and source scripts. Reproducing all analyses from scratch additionally requires the underlying CBS, geographic, and GTFS source datasets, intermediate processed datasets, and corresponding software dependencies. The published scripts and results should not be interpreted as a fully self-contained, one-command reproduction environment.
 
 ## Limitations
 
