@@ -1,152 +1,57 @@
+Randstad Living Index
+A GIS and R comparison of everyday urban living conditions in five Dutch municipalities
+Project status: Five-category comparative ranking and analytical visualizations completed. This is a personal, exploratory portfolio project, not an official quality-of-life index.
+Research question
+How do five selected Randstad municipalities compare in access to everyday amenities, housing affordability, public transportation, social and cultural opportunities, and family services?
 
-# Randstad Living Index
-### An exploratory GIS and R comparison of urban living conditions in the Netherlands
+The project uses measured geographic and statistical characteristics to inform a deliberately preference-based comparison. Choosing which indicators deserve weight is a judgment; the underlying measurements, transformations and limitations should be open to scrutiny.
+Study area
+Five municipalities are ranked: Delft, Den Haag, Leiden, Rotterdam, and Utrecht. Amsterdam is included in source comparisons as an unranked benchmark, not in the final five-city ranking. Municipality boundaries, rather than only city centers, define the analysis.
+The five-category framework
+Each parent category contributes 20% to the overall index.
+Category	Indicators used	Weight
+Walkable Access	CBS road-network proximity to large supermarkets, daily-goods shops, GP practices, and pharmacies	20%
+Housing Affordability	2024 mean sold-home transaction price divided by 2024 median annual disposable household income, excluding student households	20%
+Public Transportation	Estimated access to frequent stops; scheduled stop-level service per 1,000 residents; evening and Saturday service	20%
+Social & Cultural Access	CBS proximity to cafés, restaurants, libraries, museums, cinemas, and performing-arts venues	20%
+Family Services	CBS proximity to childcare facilities, primary schools, and secondary schools	20%
+Scoring: Within each category, indicators are ranked among the five municipalities, with 1 = best and 5 = worst under the stated measurement. A city's overall order is determined by its average category rank; lower is better. Category-level ties are broken by the mean original value, where comparable units permit. Overall ties are broken using the number of category finishes in first, second, and subsequent places. The scoring code documents the rules.
 
-**Project status:** Spatial analysis and visualizations published | Composite city rankings in development
+These relative rankings are not absolute scores out of 10 or 100. The fifth-ranked city may still perform well by international standards. See [METHODOLOGY.md](METHODOLOGY.md) for the precise calculations and sensitivity tests.
+Final results
+The completed five-category scoreboard and supporting data are available here:
+- [**Category scoreboard (PNG)**](outputs/final_scoreboard/21_category_scoreboard.png)
+- [**Overall ranking (PNG)**](outputs/final_scoreboard/21_overall_ranking.png)
+- [**Updated transit comparison (PNG)**](outputs/final_scoreboard/21_transit_comparison.png)
+- [Final city scoreboard (CSV)](outputs/final_scoreboard/21_final_city_scoreboard.csv)
+- [Alternative category-weight rankings (CSV)](outputs/final_scoreboard/21_ranking_sensitivity.csv)
+- [Family and other indicator rank details (CSV)](outputs/final_scoreboard/21_indicator_ranking_details.csv)
+The graphics are also provided as PDFs in the same folder. The original measurements are preserved alongside the ranks; rank differences do not establish statistically significant differences in real-world living quality.
+GIS maps and R visualizations
+QGIS: [Browse the five published GIS maps](GIS%20Maps/). They explore transit proximity, overlapping GP/transit disadvantages, housing-value and income patterns, housing and family composition, and social/cultural venue concentration. Maps are descriptive spatial analyses and are not intended as direct overall city quality scores.
 
-## About the project
+R: [Browse the nine published analytical figures](R%20Plots/). These examine everyday amenity proximity, housing affordability, family services, rail access, social/cultural access, transit availability and service patterns. A separate 2027 GTFS-based analysis supplies the final transit category ranking.
 
-What makes one city a better place to live than another?
+The existing maps and figures have been retained rather than altered to fit the eventual rankings.
+Data and reproducibility
+The project uses QGIS and R, principally:
+- Statistics Netherlands (CBS) Wijk- en Buurtkaart 2024, version 3, for neighborhood/municipality boundaries, populations and proximity attributes.
+- CBS StatLine 83625NED, for 2024 average prices of existing homes sold.
+- CBS StatLine 86380NED, for 2024 median disposable household income (2026 regional classification; student households excluded in this analysis).
+- Processed GTFS scheduled service and stop locations for 2027; original feed provenance should be checked against the locally retained GTFS source archive before attribution to a particular provider.
+The final score can be reconstructed with [Script 21](scripts/21_final_randstad_living_index.R) using the two published processed input files at these paths:
+- [16_all_indicators_and_ranks.csv](outputs/scoreboard/16_all_indicators_and_ranks.csv)
+- [19_final_transit_ranking.csv](outputs/transit_final/19_final_transit_ranking.csv)
+From the repository root, run source("scripts/21_final_randstad_living_index.R") in R with ggplot2 installed. Reproducing all upstream data preparation and mapping additionally requires the original CBS/GTFS extracts, geospatial project files and upstream R/QGIS processing steps, which are not all included in this repository.
 
-The answer depends partly on measurable conditions, such as access to public transportation, housing costs, nearby amenities, and environmental quality. But it also depends on personal preferences: whether someone values walkability over living space, nightlife over quiet surroundings, or affordability over proximity to major employment centers.
-
-The **Randstad Living Index** explores this distinction by combining publicly available spatial and statistical data with an explicitly subjective framework for evaluating urban livability.
-
-Rather than claiming to identify the objectively *best* city, the project asks:
-
-**Which cities in the Dutch Randstad perform best according to a particular set of lifestyle preferences, and what spatial inequalities become visible when we examine the underlying data?**
-
-The project uses QGIS and R to investigate urban accessibility, mobility, housing, and amenities across six municipalities:
-
-- Amsterdam
-- Delft
-- Den Haag (The Hague)
-- Leiden
-- Rotterdam
-- Utrecht
-
-Amsterdam is included as a contextual benchmark but is not intended to participate in the final composite ranking.
-
-## Research philosophy: Objective data, subjective priorities
-
-The central principle of this project is that **data-driven evaluation is not the same as value-neutral evaluation**.
-
-The analysis prioritizes reproducible measurements from official Dutch statistical and geographic sources, supplemented by other relevant datasets where necessary.
-
-However, the definition of livability is intentionally subjective.
-
-The decision to prioritize walkability, affordable housing, public transportation, lively neighborhoods, and environmental sustainability reflects the author's personal interests in sustainable urbanism and everyday urban life.
-
-Several methodological decisions necessarily involve judgment, including:
-
-- Which dimensions of livability deserve consideration.
-- How each dimension is operationalized using available indicators.
-- Whether indicators should be measured at municipal or neighborhood level.
-- How different measurements should be normalized and compared.
-- How indicators should be weighted in a composite score.
-- How to interpret missing data and spatial inequalities.
-
-These decisions are not hidden assumptions. They are part of the research design and should be open to scrutiny.
-
-**The objective is not to eliminate subjectivity, but to make it transparent while maintaining analytical rigor.**
-
-## Proposed livability framework
-
-The final comparison is designed around five equally weighted dimensions:
-
-| Dimension | What it seeks to evaluate | Proposed weight |
-|---|---|---|
-| Walkability | Access to everyday destinations and pedestrian-oriented urban environments | 20% |
-| Affordability & value | Housing costs relative to the opportunities and amenities available | 20% |
-| Public transportation | Access to and availability of useful transit services | 20% |
-| Liveliness | Access to cafés, cultural activities, social venues, and other urban amenities | 20% |
-| Sustainability & environment | Environmental conditions, access to greenery, and opportunities for lower-carbon living | 20% |
-
-**These are proposed weights, not completed city scores.** The final scoreboard will be published once indicator definitions, data availability, normalization, and aggregation have been validated.
-
-## GIS maps
-
-Five thematic maps have been produced using QGIS to explore spatial variation across the study area.
-
-[**Browse the GIS maps (PDF)**](GIS%20Maps/)
-
-The maps examine:
-
-1. Neighborhood proximity to public transit.
-2. Overlapping gaps in GP and transit accessibility.
-3. Housing values and neighborhood income composition.
-4. Housing values and the presence of families.
-5. Social and cultural venue concentration.
-
-These maps are exploratory analyses, not direct measurements of overall livability. They help identify patterns and potential inequalities that municipal averages may conceal.
-
-## R visualizations
-
-Nine additional figures have been produced in R to compare accessibility, services, housing, and urban amenities across the Randstad.
-
-[**Browse the R plots (PDF)**](R%20Plots/)
-
-Topics include everyday accessibility, café accessibility, family services, housing affordability, railway accessibility, public transportation coverage, weekend service availability, and social and cultural amenities.
-
-The visualizations complement the GIS maps by examining differences between municipalities and, where applicable, between types of destinations or services.
-
-## Data and analytical approach
-
-The project draws primarily on official Dutch statistical and geographic data, including neighborhood-level information from **Statistics Netherlands (CBS)**.
-
-Other data sources are used where official statistical datasets do not provide the necessary detail, particularly for public transportation and destination accessibility.
-
-The analytical workflow combines:
-
-**QGIS**
-- Spatial data preparation and geographic visualization.
-- Neighborhood-level spatial analysis.
-- Geographic joins and accessibility measurements.
-- Thematic mapping and cartographic presentation.
-
-**R**
-- Data preparation and statistical summaries.
-- Municipal comparisons.
-- Indicator analysis.
-- Data visualization and presentation.
-
-The full methodology and source inventory will be documented separately, including data vintages, indicator definitions, geographic units, calculation procedures, and limitations.
-
-## Important limitations
-
-This project is an exploratory portfolio analysis rather than an official government livability index.
-
-Several limitations should inform interpretation:
-
-**Subjective framework:** The selected dimensions and proposed weights reflect personal preferences. Other individuals may reasonably prioritize different qualities.
-
-**Geographic scope:** Only six municipalities are included. They are not necessarily representative of all Dutch cities, and Amsterdam is treated separately in the planned ranking.
-
-**Spatial aggregation:** Neighborhood-level averages may conceal substantial differences between individual residents and households.
-
-**Accessibility measures:** Geographic proximity does not necessarily capture service quality, affordability, capacity, travel time, or individual mobility constraints.
-
-**Data availability:** Indicators may rely on different reference years, geographic resolutions, and providers. Not every desired dimension can be measured equally well.
-
-**Composite scoring:** Normalization and weighting choices can influence rankings. The final scoreboard should therefore be interpreted as a preference-based comparison, not a universal measure of urban quality of life.
-
-## Next steps
-
-The next stage of the project will focus on translating the exploratory analysis into a transparent city comparison framework.
-
-Planned additions include:
-
-- A documented inventory of data sources and methodological choices.
-- A city-by-city scoreboard across the five livability dimensions.
-- A reproducible scoring procedure implemented in R.
-- Visual summaries of overall and category-specific rankings.
-- Sensitivity checks examining how alternative weights affect the results.
-- Refinements to selected cartographic layouts and visualizations.
-
-## Project purpose
-
-This independent project was developed as an opportunity to apply GIS, quantitative analysis, and data visualization to questions in urban geography and sustainable urban development.
-
-It is intended both as a practical research exercise and as a portfolio demonstrating spatial analytical skills, critical engagement with data, and the communication of urban research findings.
-
-The project will continue to evolve as the analytical methods and final comparisons are refined.
+See [SOURCES.md](SOURCES.md) for data provenance and [METHODOLOGY.md](METHODOLOGY.md) for aggregation, validation, and limitations.
+Interpretation and limitations
+- Resident-centered geography: CBS neighborhood access measures are averaged using population weights. Zero-population areas, including many industrial/port neighborhoods, are not treated as equally important as populated areas. Municipality boundary sizes still differ.
+- Walkability proxy: CBS road-network proximity does not directly measure pedestrian comfort, intersection design, crossing safety, or actual walking-trip travel time.
+- Housing proxy: The price-to-income ratio compares prices of homes sold with median local disposable incomes; it does not measure rental costs, mortgages, or the price of a comparable-quality dwelling.
+- Public transport proxy: Stop access is estimated using straight-line distances from neighborhood representative points to stops with at least four scheduled departures per hour. Stop-level departure counts are not unique vehicle trips or passenger capacity.
+- Social/cultural and family services: Proximity to the nearest venue says little about quality, choice, opening hours, vacancies or admission.
+- Different reference periods: CBS access and housing figures use 2024 data; transit uses 2027 schedules. The secondary-school proximity indicator's underlying source vintage should be verified in CBS metadata.
+- Not an environmental index: Air pollution, greenery, carbon emissions and other sustainability outcomes are not scored in this version. Better access to non-car travel is not itself proof of lower emissions.
+Purpose
+This independent portfolio exercise applies spatial analysis, statistical comparison, reproducible scoring, and data visualization to urban geography. It is designed to make trade-offs visible, not to declare a universal “best” city for every person.
