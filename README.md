@@ -107,20 +107,25 @@ These maps illustrate spatial patterns and inequalities. They are supporting ana
 
 ## R visualizations
 
-Nine original analytical figures were produced in R.
+Nine analytical figures were produced in R, including five updated high-resolution comparison charts and four supporting accessibility and transport analyses.
 
-[**Browse the original R plots (PDF)**](R%20Plots/)
+[**Browse all R visualizations (PNG and PDF)**](R%20Plots/)
 
-Topics include:
+### Updated city comparison charts
 
-- Everyday access and supermarket proximity.
-- Housing affordability.
-- Access to childcare and schools.
-- Rail and public transport accessibility.
-- Weekday and weekend transit service.
-- Cafés, restaurants, and cultural amenities.
+These figures present the underlying municipal measurements used to assess urban living conditions.
 
-The two final ranking graphics are presented separately above.
+- [Everyday access across the Randstad](R%20Plots/walkable_access_2024.png)
+- [Housing affordability across the Randstad](R%20Plots/housing_affordability_2024.png)
+- [Social and cultural access across the Randstad](R%20Plots/social_cultural_access_2024.png)
+- [Family services across the Randstad](R%20Plots/family_services_2024.png)
+- [Rail accessibility across the Randstad](R%20Plots/rail_access_2024.png)
+
+### Additional analytical figures
+
+The four retained PDF figures examine café accessibility, rail-station accessibility, transit coverage and service intensity, and Saturday transit service.
+
+The two final ranking graphics are presented separately in the Final results section above.
 
 The purpose of these figures is to retain the original quantitative measurements alongside the composite ranking, rather than presenting city positions without supporting evidence.
 
