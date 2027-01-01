@@ -1,42 +1,74 @@
 
 # ============================================================
-# RANDSTAD LIVING INDEX
-# SCRIPT 22 — FIVE RANDSTAD CITY PROFILES
-# December 2026
+# RANDSTAD LIVING INDEX | GIS + R
+# SCRIPT 22 — CITY PROFILES PREVIEW
 #
-# Reads verified results from Script 21.
+# Approved five-city ranking graphic + grid-based footer.
 #
-# Outputs:
-#   22_city_strengths_tradeoffs.csv
-#   22_city_strengths_tradeoffs.png
-#   22_city_strengths_tradeoffs.pdf
+# INPUT:
+#   outputs/final_scoreboard/21_final_city_scoreboard.csv
 #
-# Three independent panels prevent text overlap.
+# OUTPUTS:
+#   outputs/figure22_preview/22_city_profiles_preview.png
+#   outputs/figure22_preview/22_city_profiles_preview.pdf
+#   outputs/figure22_preview/22_city_strengths_tradeoffs.csv
+#
+# Existing final_scoreboard files are not modified.
 # ============================================================
 
+cat("\n=== START FIGURE 22 PREVIEW ===\n")
+
+# ------------------------------------------------------------
+# 1. PACKAGES AND PROJECT PATHS
+# ------------------------------------------------------------
+
+required_packages <- c("ggplot2", "grid")
+
+missing_packages <- required_packages[
+  !vapply(
+    required_packages,
+    requireNamespace,
+    logical(1),
+    quietly = TRUE
+  )
+]
+
+if (length(missing_packages) > 0) {
+  stop(
+    "Missing packages: ",
+    paste(missing_packages, collapse = ", ")
+  )
+}
+
 library(ggplot2)
-library(patchwork)
+library(grid)
 
 options(scipen = 999)
 
-# ------------------------------------------------------------
-# 1. PROJECT SETTINGS
-# ------------------------------------------------------------
-
-out_dir <- "outputs/final_scoreboard"
-
 input_file <- file.path(
-  out_dir,
+  "outputs",
+  "final_scoreboard",
   "21_final_city_scoreboard.csv"
 )
 
+out_dir <- file.path(
+  "outputs",
+  "figure22_preview"
+)
+
 if (!file.exists(input_file)) {
-  stop(
-    "Script 21 scoreboard not found: ",
-    input_file,
-    "\nRun Script 21 first."
-  )
+  stop("Missing Script 21 scoreboard: ", input_file)
 }
+
+dir.create(
+  out_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# ------------------------------------------------------------
+# 2. READ AND VALIDATE FINAL RANKINGS
+# ------------------------------------------------------------
 
 scores <- read.csv(
   input_file,
@@ -52,32 +84,32 @@ categories <- c(
   "Family Services"
 )
 
-required <- c(
+required_columns <- c(
   "city",
   "final_rank",
   "mean_category_rank",
   categories
 )
 
-if (!all(required %in% names(scores))) {
+missing_columns <- setdiff(
+  required_columns,
+  names(scores)
+)
+
+if (length(missing_columns) > 0) {
   stop(
-    "Missing scoreboard columns: ",
-    paste(
-      setdiff(required, names(scores)),
-      collapse = ", "
-    )
+    "Missing columns: ",
+    paste(missing_columns, collapse = ", ")
   )
 }
 
 scores <- scores[
   order(scores$final_rank),
+  ,
+  drop = FALSE
 ]
 
 rownames(scores) <- NULL
-
-# ------------------------------------------------------------
-# 2. VALIDATE SCRIPT 21 RESULTS
-# ------------------------------------------------------------
 
 expected_cities <- c(
   "Den Haag",
@@ -94,13 +126,13 @@ stopifnot(
   all(is.finite(scores$mean_category_rank))
 )
 
-for (category_name in categories) {
+for (category in categories) {
+  
+  ranks <- as.integer(scores[[category]])
   
   stopifnot(
-    identical(
-      sort(as.integer(scores[[category_name]])),
-      1:5
-    )
+    !anyNA(ranks),
+    identical(sort(ranks), 1:5)
   )
 }
 
@@ -117,8 +149,32 @@ stopifnot(
   )
 )
 
+expected_ranks <- matrix(
+  c(
+    1, 3, 1, 1, 1,
+    3, 1, 5, 2, 2,
+    2, 2, 3, 5, 3,
+    5, 5, 2, 4, 4,
+    4, 4, 4, 3, 5
+  ),
+  nrow = 5,
+  ncol = 5,
+  byrow = TRUE
+)
+
+actual_ranks <- as.matrix(
+  scores[categories]
+)
+
+stopifnot(
+  identical(dim(actual_ranks), dim(expected_ranks)),
+  all(actual_ranks == expected_ranks)
+)
+
+cat("\nScoreboard validation: PASS\n")
+
 # ------------------------------------------------------------
-# 3. CALCULATE STRENGTHS AND WEAKNESSES
+# 3. REPRODUCE ORIGINAL SCRIPT 22 ANALYTICAL CSV
 # ------------------------------------------------------------
 
 short_names <- c(
@@ -133,19 +189,14 @@ join_names <- function(x) {
   
   x <- unname(short_names[x])
   
-  if (length(x) == 1) {
-    return(x)
-  }
+  if (length(x) == 1) return(x)
   
   if (length(x) == 2) {
     return(paste(x, collapse = " and "))
   }
   
   paste0(
-    paste(
-      x[-length(x)],
-      collapse = ", "
-    ),
+    paste(x[-length(x)], collapse = ", "),
     " and ",
     x[length(x)]
   )
@@ -157,14 +208,16 @@ profiles <- data.frame(
   mean_category_rank = scores$mean_category_rank,
   strength = character(5),
   weakness = character(5),
-  y = 5:1,
   stringsAsFactors = FALSE
 )
 
 for (i in seq_len(nrow(scores))) {
   
   ranks <- as.numeric(
-    scores[i, categories]
+    unlist(
+      scores[i, categories, drop = FALSE],
+      use.names = FALSE
+    )
   )
   
   names(ranks) <- categories
@@ -173,549 +226,734 @@ for (i in seq_len(nrow(scores))) {
   worst_rank <- max(ranks)
   
   profiles$strength[i] <- paste0(
-    join_names(
-      names(ranks)[ranks == best_rank]
-    ),
-    " (#",
-    best_rank,
-    ")"
+    join_names(names(ranks)[ranks == best_rank]),
+    " (#", best_rank, ")"
   )
   
   profiles$weakness[i] <- paste0(
-    join_names(
-      names(ranks)[ranks == worst_rank]
-    ),
-    " (#",
-    worst_rank,
-    ")"
+    join_names(names(ranks)[ranks == worst_rank]),
+    " (#", worst_rank, ")"
   )
 }
 
-# Export full, unabridged descriptions.
+# ------------------------------------------------------------
+# 4. PRESENTATION CONTENT
+# ------------------------------------------------------------
 
-write.csv(
-  profiles[
-    ,
-    c(
-      "final_rank",
-      "city",
-      "mean_category_rank",
-      "strength",
-      "weakness"
-    )
-  ],
-  file.path(
-    out_dir,
-    "22_city_strengths_tradeoffs.csv"
-  ),
-  row.names = FALSE
+display <- profiles
+display$y <- 5:1
+
+display$strength_display <- c(
+  "1st in walkability, transit,\nsocial access and family services",
+  "1st in housing affordability",
+  "2nd in walkability and\nhousing affordability",
+  "2nd in public transportation",
+  "3rd in social and cultural access"
+)
+
+display$weakness_display <- c(
+  "3rd in housing affordability",
+  "5th in public transportation",
+  "5th in social and cultural access",
+  "5th in walkability and\nhousing affordability",
+  "5th in family services"
+)
+
+display$interpretation <- c(
+  "Most consistently high-ranking\nacross the five categories.",
+  "Strong affordability result,\nbut a pronounced transit trade-off.",
+  "Competitive access and housing\nranks, with weaker social access.",
+  "Strong relative transit position,\nbut lower access and housing ranks.",
+  "No top-two category rankings;\nsocial access is its strongest result."
 )
 
 # ------------------------------------------------------------
-# 4. VISUAL PRESENTATION LABELS
+# 5. APPROVED COLOR GRADIENT
 # ------------------------------------------------------------
 
-# These are shortened only for presentation.
-# The original calculated results remain unchanged.
+ink <- "#26343A"
+muted <- "#61716F"
+green <- "#345D52"
+coral <- "#A45D50"
+line_color <- "#D9E0DE"
 
-visual <- profiles
-
-visual$strength_line1 <- c(
-  "Walkability, public transport,",
-  "Housing affordability (#1)",
-  "Walkability and housing affordability (#2)",
-  "Public transportation (#2)",
-  "Social & cultural access (#3)"
+rank_fills <- c(
+  "1" = "#DCEFE5",
+  "2" = "#E5EEE5",
+  "3" = "#F0EEE8",
+  "4" = "#F4E4DC",
+  "5" = "#F4D8D4"
 )
 
-visual$strength_line2 <- c(
-  "social & cultural access, family services (#1)",
-  "",
-  "",
-  "",
-  ""
+rank_inks <- c(
+  "1" = "#285D4B",
+  "2" = "#3B6859",
+  "3" = "#62645B",
+  "4" = "#956B5C",
+  "5" = "#A45D50"
 )
 
-visual$weakness_display <- c(
-  "Housing affordability (#3)",
-  "Public transportation (#5)",
-  "Social & cultural access (#5)",
-  "Walkability and housing affordability (#5)",
-  "Family services (#5)"
+display$band <- unname(
+  rank_fills[as.character(display$final_rank)]
 )
 
-# Confirm labels agree with Script 21 rankings.
-
-expected_ranks <- matrix(
-  c(
-    1, 3, 1, 1, 1,
-    3, 1, 5, 2, 2,
-    2, 2, 3, 5, 3,
-    5, 5, 2, 4, 4,
-    4, 4, 4, 3, 5
-  ),
-  nrow = 5,
-  byrow = TRUE
-)
-
-actual_ranks <- as.matrix(
-  scores[categories]
-)
-
-stopifnot(
-  all(actual_ranks == expected_ranks)
-)
+stopifnot(!anyNA(display$band))
 
 # ------------------------------------------------------------
-# 5. COLORS AND BACKGROUNDS
+# 6. MAIN CITY PROFILE GRAPHIC
 # ------------------------------------------------------------
 
-rank_colors <- c(
-  "1" = "#BFE4D4",
-  "2" = "#CBE0D2",
-  "3" = "#DAD8CE",
-  "4" = "#E6D0C8",
-  "5" = "#F2C7BF"
-)
-
-backgrounds <- data.frame(
-  ymin = visual$y - 0.42,
-  ymax = visual$y + 0.42,
-  fill = rep(
-    c("#F2F6F4", "#FAFBFA"),
-    length.out = 5
-  )
-)
-
-add_background <- function() {
+p_main <- ggplot() +
   
   geom_rect(
-    data = backgrounds,
+    data = display,
     aes(
-      xmin = -Inf,
-      xmax = Inf,
-      ymin = ymin,
-      ymax = ymax
+      xmin = 0,
+      xmax = 100,
+      ymin = y - 0.43,
+      ymax = y + 0.43
     ),
-    fill = backgrounds$fill,
-    inherit.aes = FALSE
-  )
-}
-
-# Reserve a separate header band above the rows.
-
-shared_y <- scale_y_continuous(
-  limits = c(0.48, 6.05),
-  expand = c(0, 0)
-)
-
-shared_theme <- theme_void(
-  base_size = 12
-) +
-  theme(
-    plot.margin = margin(0, 0, 0, 0),
-    legend.position = "none"
-  )
-
-# ------------------------------------------------------------
-# 6. PANEL A — OVERALL RANK
-# ------------------------------------------------------------
-
-p_city <- ggplot() +
+    fill = display$band,
+    color = NA
+  ) +
   
-  add_background() +
+  annotate(
+    "segment",
+    x = c(15.5, 42.5, 68.5),
+    xend = c(15.5, 42.5, 68.5),
+    y = 0.57,
+    yend = 5.43,
+    color = line_color,
+    linewidth = 0.45
+  ) +
   
-  geom_text(
-    data = visual,
-    aes(
-      x = 0.06,
-      y = y,
-      label = paste0(
-        "#",
-        final_rank
-      )
+  annotate(
+    "text",
+    x = c(1.5, 17, 44, 70),
+    y = 5.67,
+    label = c(
+      "OVERALL",
+      "RELATIVE STRENGTH",
+      "RELATIVE TRADE-OFF",
+      "WHAT IT TELLS US"
     ),
     hjust = 0,
-    size = 5.0,
+    size = 3.35,
     fontface = "bold",
-    color = "#345D52"
+    color = muted
   ) +
   
   geom_text(
-    data = visual,
+    data = display,
     aes(
-      x = 0.35,
-      y = y + 0.13,
+      x = 1.5,
+      y = y + 0.10,
+      label = paste0("#", final_rank),
+      color = factor(final_rank)
+    ),
+    hjust = 0,
+    size = 6,
+    fontface = "bold"
+  ) +
+  
+  scale_color_manual(
+    values = rank_inks,
+    guide = "none"
+  ) +
+  
+  geom_text(
+    data = display,
+    aes(
+      x = 6.3,
+      y = y + 0.14,
       label = city
     ),
     hjust = 0,
-    size = 4.1,
+    size = 4,
     fontface = "bold",
-    color = "#26343A"
+    color = ink
   ) +
   
   geom_text(
-    data = visual,
+    data = display,
     aes(
-      x = 0.35,
+      x = 6.3,
       y = y - 0.17,
       label = sprintf(
-        "Mean rank: %.2f",
+        "Mean: %.2f",
         mean_category_rank
       )
     ),
     hjust = 0,
-    size = 2.7,
-    color = "#62716F"
+    size = 3,
+    color = muted
   ) +
   
-  annotate(
-    "text",
-    x = 0.06,
-    y = 5.97,
-    label = "OVERALL",
+  geom_text(
+    data = display,
+    aes(
+      x = 17,
+      y = y,
+      label = strength_display
+    ),
     hjust = 0,
-    size = 3.1,
+    vjust = 0.5,
+    lineheight = 1.3,
+    size = 3.55,
     fontface = "bold",
-    color = "#62716F"
+    color = green
+  ) +
+  
+  geom_text(
+    data = display,
+    aes(
+      x = 44,
+      y = y,
+      label = weakness_display
+    ),
+    hjust = 0,
+    vjust = 0.5,
+    lineheight = 1.3,
+    size = 3.55,
+    color = coral
+  ) +
+  
+  geom_text(
+    data = display,
+    aes(
+      x = 70,
+      y = y,
+      label = interpretation
+    ),
+    hjust = 0,
+    vjust = 0.5,
+    lineheight = 1.3,
+    size = 3.45,
+    color = ink
   ) +
   
   scale_x_continuous(
-    limits = c(0, 1.55),
+    limits = c(0, 100),
     expand = c(0, 0)
   ) +
   
-  shared_y +
-  shared_theme
-
-# ------------------------------------------------------------
-# 7. PANEL B — STRENGTHS AND TRADE-OFFS
-# ------------------------------------------------------------
-
-normal <- visual[
-  visual$city != "Den Haag",
-]
-
-denhaag <- visual[
-  visual$city == "Den Haag",
-]
-
-p_text <- ggplot() +
-  
-  add_background() +
-  
-  # Four standard city profiles.
-  
-  geom_text(
-    data = normal,
-    aes(
-      x = 0.03,
-      y = y + 0.13,
-      label = paste0(
-        "STRENGTH  ",
-        strength_line1
-      )
-    ),
-    hjust = 0,
-    size = 2.85,
-    fontface = "bold",
-    color = "#345D52"
-  ) +
-  
-  geom_text(
-    data = normal,
-    aes(
-      x = 0.03,
-      y = y - 0.17,
-      label = paste0(
-        "TRADE-OFF  ",
-        weakness_display
-      )
-    ),
-    hjust = 0,
-    size = 2.8,
-    color = "#A45D50"
-  ) +
-  
-  # Den Haag: dedicated two-line strength.
-  
-  geom_text(
-    data = denhaag,
-    aes(
-      x = 0.03,
-      y = y + 0.23,
-      label = paste0(
-        "STRENGTH  ",
-        strength_line1
-      )
-    ),
-    hjust = 0,
-    size = 2.8,
-    fontface = "bold",
-    color = "#345D52"
-  ) +
-  
-  geom_text(
-    data = denhaag,
-    aes(
-      x = 0.03,
-      y = y + 0.02,
-      label = strength_line2
-    ),
-    hjust = 0,
-    size = 2.8,
-    fontface = "bold",
-    color = "#345D52"
-  ) +
-  
-  geom_text(
-    data = denhaag,
-    aes(
-      x = 0.03,
-      y = y - 0.25,
-      label = paste0(
-        "TRADE-OFF  ",
-        weakness_display
-      )
-    ),
-    hjust = 0,
-    size = 2.75,
-    color = "#A45D50"
-  ) +
-  
-  annotate(
-    "text",
-    x = 0.03,
-    y = 5.97,
-    label = "RELATIVE STRENGTHS & TRADE-OFFS",
-    hjust = 0,
-    size = 3.1,
-    fontface = "bold",
-    color = "#62716F"
-  ) +
-  
-  scale_x_continuous(
-    limits = c(0, 1),
+  scale_y_continuous(
+    limits = c(0.5, 5.85),
     expand = c(0, 0)
   ) +
   
-  shared_y +
-  shared_theme
+  coord_cartesian(clip = "off") +
+  
+  labs(
+    title = "Five Randstad Cities, Five Different Profiles",
+    subtitle = paste(
+      "What each municipality does relatively well,",
+      "where it lags, and how to interpret the results"
+    )
+  ) +
+  
+  theme_void(base_size = 13) +
+  
+  theme(
+    plot.title = element_text(
+      size = 21,
+      face = "bold",
+      color = ink,
+      margin = margin(b = 9)
+    ),
+    plot.subtitle = element_text(
+      size = 11.5,
+      color = muted,
+      margin = margin(b = 18)
+    ),
+    plot.margin = margin(
+      22, 25, 0, 25
+    )
+  )
 
 # ------------------------------------------------------------
-# 8. PANEL C — CATEGORY RANKS
+# 7. GRID FOOTER
+#
+# Fixed physical layout:
+#   - Two columns
+#   - Independent text sections
+#   - Dedicated source row
+#   - No coordinate-based paragraph positioning
 # ------------------------------------------------------------
 
-dots <- do.call(
-  rbind,
-  lapply(
-    seq_len(nrow(scores)),
-    function(i) {
+footer_bg <- "#F5F6F8"
+footer_heading <- "#345D52"
+footer_text <- "#4F5F61"
+footer_divider <- "#D2D9DC"
+
+# Build one footer cell with its own rows.
+
+footer_cell <- function(
+    heading1,
+    body1,
+    heading2,
+    body2
+) {
+  
+  grid::grobTree(
+    children = grid::gList(
+      grid::textGrob(
+        heading1,
+        x = unit(0, "npc"),
+        y = unit(0.91, "npc"),
+        just = c("left", "top"),
+        gp = gpar(
+          fontsize = 10.2,
+          fontface = "bold",
+          col = footer_heading
+        )
+      ),
       
-      data.frame(
-        y = visual$y[i],
-        x = 1:5,
-        category_rank = as.integer(
-          unlist(
-            scores[i, categories]
-          )
+      grid::textGrob(
+        body1,
+        x = unit(0, "npc"),
+        y = unit(0.78, "npc"),
+        just = c("left", "top"),
+        gp = gpar(
+          fontsize = 9.1,
+          col = footer_text,
+          lineheight = 1.3
+        )
+      ),
+      
+      grid::textGrob(
+        heading2,
+        x = unit(0, "npc"),
+        y = unit(0.42, "npc"),
+        just = c("left", "top"),
+        gp = gpar(
+          fontsize = 10.2,
+          fontface = "bold",
+          col = footer_heading
+        )
+      ),
+      
+      grid::textGrob(
+        body2,
+        x = unit(0, "npc"),
+        y = unit(0.29, "npc"),
+        just = c("left", "top"),
+        gp = gpar(
+          fontsize = 9.1,
+          col = footer_text,
+          lineheight = 1.3
         )
       )
-    }
+    )
+  )
+}
+
+left_footer <- footer_cell(
+  heading1 = "HOW TO READ",
+  body1 = paste(
+    "Each row shows a city's highest- and lowest-",
+    "ranked category positions in this comparison.",
+    "Lower mean rank indicates a higher overall place.",
+    sep = "\n"
+  ),
+  heading2 = "PRACTICAL IMPLICATIONS",
+  body2 = paste(
+    "Even leading cities have trade-offs. Different",
+    "priorities can change which city best fits a resident.",
+    sep = "\n"
   )
 )
 
-dots$category_rank <- factor(
-  dots$category_rank,
-  levels = 1:5
+right_footer <- footer_cell(
+  heading1 = "METHODS & LIMITATIONS",
+  body1 = paste(
+    "Five categories, weighted equally at 20% each.",
+    "Rankings are relative, not absolute measures",
+    "of quality of life or individual circumstances.",
+    sep = "\n"
+  ),
+  heading2 = "RANKING TIEBREAKER",
+  body2 = paste(
+    "Utrecht and Leiden both average 4.00. Utrecht",
+    "ranks fourth via second-place category finishes.",
+    sep = "\n"
+  )
 )
 
-p_dots <- ggplot() +
-  
-  add_background() +
-  
-  geom_point(
-    data = dots,
-    aes(
-      x = x,
-      y = y,
-      fill = category_rank
-    ),
-    shape = 21,
-    size = 9.5,
-    stroke = 0.4,
-    color = "white"
-  ) +
-  
-  geom_text(
-    data = dots,
-    aes(
-      x = x,
-      y = y,
-      label = category_rank
-    ),
-    size = 3.8,
-    fontface = "bold",
-    color = "#26343A"
-  ) +
-  
-  annotate(
-    "text",
-    x = 3,
-    y = 5.97,
-    label = "CATEGORY RANKS",
-    size = 3.1,
-    fontface = "bold",
-    color = "#62716F"
-  ) +
-  
-  # Descriptive category headings.
-  # Two lines prevent neighboring labels colliding.
-  
-  annotate(
-    "text",
-    x = 1:5,
-    y = 5.59,
-    label = c(
-      "Walkability",
-      "Affordability",
-      "Public\nTransit",
-      "Social &\nCulture",
-      "Family\nServices"
-    ),
-    size = 2.65,
-    lineheight = 0.95,
-    color = "#62716F"
-  ) +
-  
-  scale_fill_manual(
-    values = rank_colors
-  ) +
-  
-  scale_x_continuous(
-    limits = c(0.5, 5.5),
-    expand = c(0, 0)
-  ) +
-  
-  shared_y +
-  shared_theme
+# Footer is assembled with explicit grid viewports.
+# The source occupies a separate bottom strip.
 
-# ------------------------------------------------------------
-# 9. COMBINE THREE PANELS
-# ------------------------------------------------------------
-
-# The third panel is wider than before.
-# The full output is also 19 inches wide.
-
-final_plot <- (
-  p_city +
-    p_text +
-    p_dots +
-    plot_layout(
-      widths = c(
-        2.7,
-        6.5,
-        6.2
-      )
-    )
-) +
+draw_footer <- function() {
   
-  plot_annotation(
-    
-    title = paste(
-      "Five Randstad Cities,",
-      "Five Different Profiles"
-    ),
-    
-    subtitle = paste(
-      "Relative strengths and trade-offs",
-      "across five equally weighted categories"
-    ),
-    
-    caption = paste0(
-      "Source: Randstad Living Index, Script 21.",
-      " Five categories weighted equally (20% each).\n",
-      "1 (green) = strongest; 5 (coral) = weakest.",
-      " Rankings are relative, not absolute quality scores.\n",
-      "Amsterdam is an unscored benchmark.",
-      " Utrecht ranks above Leiden on the documented tiebreaker."
-    ),
-    
-    theme = theme(
-      
-      plot.title = element_text(
-        face = "bold",
-        size = 21,
-        color = "#26343A",
-        margin = margin(b = 8)
-      ),
-      
-      plot.subtitle = element_text(
-        size = 11,
-        color = "#62716F",
-        margin = margin(b = 12)
-      ),
-      
-      plot.caption = element_text(
-        size = 9,
-        color = "#64736F",
-        hjust = 0,
-        lineheight = 1.3,
-        margin = margin(t = 12)
-      ),
-      
-      plot.margin = margin(
-        20,
-        20,
-        18,
-        20
+  grid.newpage()
+  
+  pushViewport(
+    viewport(
+      layout = grid.layout(
+        nrow = 2,
+        ncol = 1,
+        heights = unit(
+          c(2.35, 0.42),
+          "inches"
+        )
       )
     )
   )
+  
+  # Main shaded panel.
+  
+  pushViewport(
+    viewport(
+      layout.pos.row = 1,
+      layout.pos.col = 1
+    )
+  )
+  
+  grid.rect(
+    gp = gpar(
+      fill = footer_bg,
+      col = NA
+    )
+  )
+  
+  grid.lines(
+    x = unit(c(0, 1), "npc"),
+    y = unit(c(1, 1), "npc"),
+    gp = gpar(
+      col = footer_divider,
+      lwd = 1
+    )
+  )
+  
+  # Left column.
+  
+  pushViewport(
+    viewport(
+      x = 0.055,
+      y = 0.5,
+      width = 0.41,
+      height = 0.94,
+      just = c("left", "center")
+    )
+  )
+  
+  grid.draw(left_footer)
+  popViewport()
+  
+  # Right column.
+  
+  pushViewport(
+    viewport(
+      x = 0.535,
+      y = 0.5,
+      width = 0.41,
+      height = 0.94,
+      just = c("left", "center")
+    )
+  )
+  
+  grid.draw(right_footer)
+  popViewport()
+  
+  # Central divider.
+  
+  grid.lines(
+    x = unit(c(0.5, 0.5), "npc"),
+    y = unit(c(0.12, 0.88), "npc"),
+    gp = gpar(
+      col = footer_divider,
+      lwd = 1
+    )
+  )
+  
+  popViewport()
+  
+  # Source strip.
+  
+  pushViewport(
+    viewport(
+      layout.pos.row = 2,
+      layout.pos.col = 1
+    )
+  )
+  
+  grid.rect(
+    gp = gpar(
+      fill = footer_bg,
+      col = NA
+    )
+  )
+  
+  grid.lines(
+    x = unit(c(0.035, 0.965), "npc"),
+    y = unit(c(0.96, 0.96), "npc"),
+    gp = gpar(
+      col = footer_divider,
+      lwd = 0.8
+    )
+  )
+  
+  grid.text(
+    paste0(
+      "SOURCE  |  Randstad Living Index, ",
+      "Script 21 final category rankings. ",
+      "Amsterdam is an unscored benchmark."
+    ),
+    x = unit(0.055, "npc"),
+    y = unit(0.48, "npc"),
+    just = c("left", "center"),
+    gp = gpar(
+      fontsize = 8.7,
+      col = muted
+    )
+  )
+  
+  popViewport(2)
+}
 
 # ------------------------------------------------------------
-# 10. EXPORT FINAL FILES
+# 8. DRAW COMPLETE FIGURE
+#
+# Use one device with separate grid regions:
+#   Top = main city-profile graphic
+#   Bottom = fixed-height footer
 # ------------------------------------------------------------
 
-ggsave(
-  filename = file.path(
-    out_dir,
-    "22_city_strengths_tradeoffs.png"
-  ),
-  plot = final_plot,
-  width = 19,
-  height = 8.5,
-  dpi = 300,
-  bg = "white"
+draw_complete_figure <- function() {
+  
+  grid.newpage()
+  
+  pushViewport(
+    viewport(
+      layout = grid.layout(
+        nrow = 2,
+        ncol = 1,
+        heights = unit(
+          c(7.4, 2.77),
+          "inches"
+        )
+      )
+    )
+  )
+  
+  # Main graphic.
+  
+  pushViewport(
+    viewport(
+      layout.pos.row = 1,
+      layout.pos.col = 1
+    )
+  )
+  
+  print(
+    p_main,
+    newpage = FALSE
+  )
+  
+  popViewport()
+  
+  # Footer region.
+  
+  pushViewport(
+    viewport(
+      layout.pos.row = 2,
+      layout.pos.col = 1
+    )
+  )
+  
+  # Draw footer without opening a new page.
+  
+  grid.rect(
+    gp = gpar(
+      fill = footer_bg,
+      col = NA
+    )
+  )
+  
+  grid.lines(
+    x = unit(c(0, 1), "npc"),
+    y = unit(c(1, 1), "npc"),
+    gp = gpar(
+      col = footer_divider,
+      lwd = 1
+    )
+  )
+  
+  # Divider.
+  
+  grid.lines(
+    x = unit(c(0.5, 0.5), "npc"),
+    y = unit(c(0.18, 0.91), "npc"),
+    gp = gpar(
+      col = footer_divider,
+      lwd = 1
+    )
+  )
+  
+  # Left footer content.
+  
+  pushViewport(
+    viewport(
+      x = 0.055,
+      y = 0.58,
+      width = 0.41,
+      height = 0.78,
+      just = c("left", "center")
+    )
+  )
+  
+  grid.draw(left_footer)
+  popViewport()
+  
+  # Right footer content.
+  
+  pushViewport(
+    viewport(
+      x = 0.535,
+      y = 0.58,
+      width = 0.41,
+      height = 0.78,
+      just = c("left", "center")
+    )
+  )
+  
+  grid.draw(right_footer)
+  popViewport()
+  
+  # Source separator.
+  
+  grid.lines(
+    x = unit(c(0.035, 0.965), "npc"),
+    y = unit(c(0.17, 0.17), "npc"),
+    gp = gpar(
+      col = footer_divider,
+      lwd = 0.8
+    )
+  )
+  
+  # Source.
+  
+  grid.text(
+    paste0(
+      "SOURCE  |  Randstad Living Index, ",
+      "Script 21 final category rankings. ",
+      "Amsterdam is an unscored benchmark."
+    ),
+    x = unit(0.055, "npc"),
+    y = unit(0.075, "npc"),
+    just = c("left", "center"),
+    gp = gpar(
+      fontsize = 8.7,
+      col = muted
+    )
+  )
+  
+  popViewport(2)
+}
+
+# ------------------------------------------------------------
+# 9. VALIDATE ORIGINAL ANALYTICAL CSV
+# ------------------------------------------------------------
+
+original_csv <- file.path(
+  "outputs",
+  "final_scoreboard",
+  "22_city_strengths_tradeoffs.csv"
 )
 
-ggsave(
-  filename = file.path(
-    out_dir,
-    "22_city_strengths_tradeoffs.pdf"
-  ),
-  plot = final_plot,
-  width = 19,
-  height = 8.5,
-  bg = "white"
+preview_csv <- file.path(
+  out_dir,
+  "22_city_strengths_tradeoffs.csv"
+)
+
+if (file.exists(original_csv)) {
+  
+  original <- read.csv(
+    original_csv,
+    check.names = FALSE
+  )
+  
+  comparison <- all.equal(
+    original,
+    profiles,
+    check.attributes = FALSE
+  )
+  
+  if (!isTRUE(comparison)) {
+    print(comparison)
+    stop("Analytical CSV differs from original Script 22.")
+  }
+  
+  cat("\nAnalytical CSV comparison: IDENTICAL\n")
+}
+
+write.csv(
+  profiles,
+  preview_csv,
+  row.names = FALSE
 )
 
 # ------------------------------------------------------------
-# 11. FINAL CONFIRMATION
+# 10. EXPORT PNG AND PDF
 # ------------------------------------------------------------
+
+png_path <- file.path(
+  out_dir,
+  "22_city_profiles_preview.png"
+)
+
+pdf_path <- file.path(
+  out_dir,
+  "22_city_profiles_preview.pdf"
+)
+
+# The full graphic is rendered at a fixed physical size.
+
+grDevices::png(
+  filename = png_path,
+  width = 18,
+  height = 10.17,
+  units = "in",
+  res = 300,
+  bg = "white",
+  type = "cairo"
+)
+
+draw_complete_figure()
+
+grDevices::dev.off()
+
+grDevices::pdf(
+  file = pdf_path,
+  width = 18,
+  height = 10.17,
+  bg = "white",
+  useDingbats = FALSE
+)
+
+draw_complete_figure()
+
+grDevices::dev.off()
+
+# ------------------------------------------------------------
+# 11. FINAL CHECKS
+# ------------------------------------------------------------
+
+stopifnot(
+  file.exists(png_path),
+  file.exists(pdf_path),
+  file.exists(preview_csv)
+)
 
 cat("\n========================================\n")
-cat("SCRIPT 22 COMPLETE\n")
+cat("FIGURE 22 PREVIEW COMPLETE\n")
 cat("========================================\n")
 
-cat("\nOutput directory:\n")
-cat(normalizePath(out_dir), "\n")
+cat("\nGenerated files:\n")
+cat(png_path, "\n")
+cat(pdf_path, "\n")
+cat(preview_csv, "\n")
 
-cat("\nFiles created:\n")
-cat("22_city_strengths_tradeoffs.csv\n")
-cat("22_city_strengths_tradeoffs.png\n")
-cat("22_city_strengths_tradeoffs.pdf\n")
+cat("\nOriginal final_scoreboard files preserved.\n")
 
-cat("\nAll category ranks verified against Script 21.\n")
-
-print(final_plot)
+cat("\n=== END FIGURE 22 PREVIEW ===\n")
