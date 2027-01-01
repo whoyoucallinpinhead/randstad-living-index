@@ -1,7 +1,7 @@
 
 # ============================================================
 # RANDSTAD LIVING INDEX | GIS + R
-# SCRIPT 22 — CITY PROFILES PREVIEW
+# SCRIPT 22 — FINAL CITY PROFILES (README-READABLE)
 #
 # Approved five-city ranking graphic + grid-based footer.
 #
@@ -9,14 +9,14 @@
 #   outputs/final_scoreboard/21_final_city_scoreboard.csv
 #
 # OUTPUTS:
-#   outputs/figure22_preview/22_city_profiles_preview.png
-#   outputs/figure22_preview/22_city_profiles_preview.pdf
-#   outputs/figure22_preview/22_city_strengths_tradeoffs.csv
+#   outputs/final_scoreboard/22_city_strengths_tradeoffs.png
+#   outputs/final_scoreboard/22_city_strengths_tradeoffs.pdf
+#   outputs/final_scoreboard/22_city_strengths_tradeoffs.csv
 #
-# Existing final_scoreboard files are not modified.
+# Recreates only Script 22 outputs; Script 21 outputs remain unchanged.
 # ============================================================
 
-cat("\n=== START FIGURE 22 PREVIEW ===\n")
+cat("\n=== START FIGURE 22 FINAL ===\n")
 
 # ------------------------------------------------------------
 # 1. PACKAGES AND PROJECT PATHS
@@ -53,7 +53,7 @@ input_file <- file.path(
 
 out_dir <- file.path(
   "outputs",
-  "figure22_preview"
+  "final_scoreboard"
 )
 
 if (!file.exists(input_file)) {
@@ -310,8 +310,8 @@ p_main <- ggplot() +
     aes(
       xmin = 0,
       xmax = 100,
-      ymin = y - 0.43,
-      ymax = y + 0.43
+      ymin = y - 0.44,
+      ymax = y + 0.44
     ),
     fill = display$band,
     color = NA
@@ -338,7 +338,7 @@ p_main <- ggplot() +
       "WHAT IT TELLS US"
     ),
     hjust = 0,
-    size = 3.35,
+    size = 4.7,
     fontface = "bold",
     color = muted
   ) +
@@ -352,7 +352,7 @@ p_main <- ggplot() +
       color = factor(final_rank)
     ),
     hjust = 0,
-    size = 6,
+    size = 7.2,
     fontface = "bold"
   ) +
   
@@ -369,7 +369,7 @@ p_main <- ggplot() +
       label = city
     ),
     hjust = 0,
-    size = 4,
+    size = 5.3,
     fontface = "bold",
     color = ink
   ) +
@@ -385,7 +385,7 @@ p_main <- ggplot() +
       )
     ),
     hjust = 0,
-    size = 3,
+    size = 4.0,
     color = muted
   ) +
   
@@ -399,7 +399,7 @@ p_main <- ggplot() +
     hjust = 0,
     vjust = 0.5,
     lineheight = 1.3,
-    size = 3.55,
+    size = 4.7,
     fontface = "bold",
     color = green
   ) +
@@ -414,7 +414,7 @@ p_main <- ggplot() +
     hjust = 0,
     vjust = 0.5,
     lineheight = 1.3,
-    size = 3.55,
+    size = 4.7,
     color = coral
   ) +
   
@@ -428,7 +428,7 @@ p_main <- ggplot() +
     hjust = 0,
     vjust = 0.5,
     lineheight = 1.3,
-    size = 3.45,
+    size = 4.55,
     color = ink
   ) +
   
@@ -456,13 +456,13 @@ p_main <- ggplot() +
   
   theme(
     plot.title = element_text(
-      size = 21,
+      size = 27,
       face = "bold",
       color = ink,
       margin = margin(b = 9)
     ),
     plot.subtitle = element_text(
-      size = 11.5,
+      size = 15,
       color = muted,
       margin = margin(b = 18)
     ),
@@ -500,10 +500,10 @@ footer_cell <- function(
       grid::textGrob(
         heading1,
         x = unit(0, "npc"),
-        y = unit(0.91, "npc"),
+        y = unit(0.94, "npc"),
         just = c("left", "top"),
         gp = gpar(
-          fontsize = 10.2,
+          fontsize = 14,
           fontface = "bold",
           col = footer_heading
         )
@@ -512,10 +512,10 @@ footer_cell <- function(
       grid::textGrob(
         body1,
         x = unit(0, "npc"),
-        y = unit(0.78, "npc"),
+        y = unit(0.80, "npc"),
         just = c("left", "top"),
         gp = gpar(
-          fontsize = 9.1,
+          fontsize = 12.2,
           col = footer_text,
           lineheight = 1.3
         )
@@ -524,10 +524,10 @@ footer_cell <- function(
       grid::textGrob(
         heading2,
         x = unit(0, "npc"),
-        y = unit(0.42, "npc"),
+        y = unit(0.43, "npc"),
         just = c("left", "top"),
         gp = gpar(
-          fontsize = 10.2,
+          fontsize = 14,
           fontface = "bold",
           col = footer_heading
         )
@@ -539,7 +539,7 @@ footer_cell <- function(
         y = unit(0.29, "npc"),
         just = c("left", "top"),
         gp = gpar(
-          fontsize = 9.1,
+          fontsize = 12.2,
           col = footer_text,
           lineheight = 1.3
         )
@@ -583,133 +583,6 @@ right_footer <- footer_cell(
 # Footer is assembled with explicit grid viewports.
 # The source occupies a separate bottom strip.
 
-draw_footer <- function() {
-  
-  grid.newpage()
-  
-  pushViewport(
-    viewport(
-      layout = grid.layout(
-        nrow = 2,
-        ncol = 1,
-        heights = unit(
-          c(2.35, 0.42),
-          "inches"
-        )
-      )
-    )
-  )
-  
-  # Main shaded panel.
-  
-  pushViewport(
-    viewport(
-      layout.pos.row = 1,
-      layout.pos.col = 1
-    )
-  )
-  
-  grid.rect(
-    gp = gpar(
-      fill = footer_bg,
-      col = NA
-    )
-  )
-  
-  grid.lines(
-    x = unit(c(0, 1), "npc"),
-    y = unit(c(1, 1), "npc"),
-    gp = gpar(
-      col = footer_divider,
-      lwd = 1
-    )
-  )
-  
-  # Left column.
-  
-  pushViewport(
-    viewport(
-      x = 0.055,
-      y = 0.5,
-      width = 0.41,
-      height = 0.94,
-      just = c("left", "center")
-    )
-  )
-  
-  grid.draw(left_footer)
-  popViewport()
-  
-  # Right column.
-  
-  pushViewport(
-    viewport(
-      x = 0.535,
-      y = 0.5,
-      width = 0.41,
-      height = 0.94,
-      just = c("left", "center")
-    )
-  )
-  
-  grid.draw(right_footer)
-  popViewport()
-  
-  # Central divider.
-  
-  grid.lines(
-    x = unit(c(0.5, 0.5), "npc"),
-    y = unit(c(0.12, 0.88), "npc"),
-    gp = gpar(
-      col = footer_divider,
-      lwd = 1
-    )
-  )
-  
-  popViewport()
-  
-  # Source strip.
-  
-  pushViewport(
-    viewport(
-      layout.pos.row = 2,
-      layout.pos.col = 1
-    )
-  )
-  
-  grid.rect(
-    gp = gpar(
-      fill = footer_bg,
-      col = NA
-    )
-  )
-  
-  grid.lines(
-    x = unit(c(0.035, 0.965), "npc"),
-    y = unit(c(0.96, 0.96), "npc"),
-    gp = gpar(
-      col = footer_divider,
-      lwd = 0.8
-    )
-  )
-  
-  grid.text(
-    paste0(
-      "SOURCE  |  Randstad Living Index, ",
-      "Script 21 final category rankings. ",
-      "Amsterdam is an unscored benchmark."
-    ),
-    x = unit(0.055, "npc"),
-    y = unit(0.48, "npc"),
-    just = c("left", "center"),
-    gp = gpar(
-      fontsize = 8.7,
-      col = muted
-    )
-  )
-  
-  popViewport(2)
-}
 
 # ------------------------------------------------------------
 # 8. DRAW COMPLETE FIGURE
@@ -729,7 +602,7 @@ draw_complete_figure <- function() {
         nrow = 2,
         ncol = 1,
         heights = unit(
-          c(7.4, 2.77),
+          c(9.0, 3.3),
           "inches"
         )
       )
@@ -843,7 +716,7 @@ draw_complete_figure <- function() {
     y = unit(0.075, "npc"),
     just = c("left", "center"),
     gp = gpar(
-      fontsize = 8.7,
+      fontsize = 11.5,
       col = muted
     )
   )
@@ -861,7 +734,7 @@ original_csv <- file.path(
   "22_city_strengths_tradeoffs.csv"
 )
 
-preview_csv <- file.path(
+final_csv <- file.path(
   out_dir,
   "22_city_strengths_tradeoffs.csv"
 )
@@ -889,7 +762,7 @@ if (file.exists(original_csv)) {
 
 write.csv(
   profiles,
-  preview_csv,
+  final_csv,
   row.names = FALSE
 )
 
@@ -899,12 +772,12 @@ write.csv(
 
 png_path <- file.path(
   out_dir,
-  "22_city_profiles_preview.png"
+  "22_city_strengths_tradeoffs.png"
 )
 
 pdf_path <- file.path(
   out_dir,
-  "22_city_profiles_preview.pdf"
+  "22_city_strengths_tradeoffs.pdf"
 )
 
 # The full graphic is rendered at a fixed physical size.
@@ -912,11 +785,11 @@ pdf_path <- file.path(
 grDevices::png(
   filename = png_path,
   width = 18,
-  height = 10.17,
+  height = 12.3,
   units = "in",
   res = 300,
   bg = "white",
-  type = "cairo"
+  type = if (Sys.info()[["sysname"]] == "Darwin") "quartz" else if (.Platform$OS.type == "windows") "windows" else "cairo"
 )
 
 draw_complete_figure()
@@ -926,7 +799,7 @@ grDevices::dev.off()
 grDevices::pdf(
   file = pdf_path,
   width = 18,
-  height = 10.17,
+  height = 12.3,
   bg = "white",
   useDingbats = FALSE
 )
@@ -942,18 +815,18 @@ grDevices::dev.off()
 stopifnot(
   file.exists(png_path),
   file.exists(pdf_path),
-  file.exists(preview_csv)
+  file.exists(final_csv)
 )
 
 cat("\n========================================\n")
-cat("FIGURE 22 PREVIEW COMPLETE\n")
+cat("FIGURE 22 FINAL COMPLETE\n")
 cat("========================================\n")
 
 cat("\nGenerated files:\n")
 cat(png_path, "\n")
 cat(pdf_path, "\n")
-cat(preview_csv, "\n")
+cat(final_csv, "\n")
 
-cat("\nOriginal final_scoreboard files preserved.\n")
+cat("\nScript 21 outputs preserved; Script 22 outputs updated.\n")
 
-cat("\n=== END FIGURE 22 PREVIEW ===\n")
+cat("\n=== END FIGURE 22 FINAL ===\n")
