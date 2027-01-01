@@ -17,7 +17,7 @@ The five ranked municipalities are Delft, Den Haag, Leiden, Rotterdam, and Utrec
 | Proximity to amenities and services | CBS | 2024 data release | Walkable Access, Social & Cultural Access, Family Services |
 | Existing homes sold: mean transaction price | CBS StatLine 83625NED | 2024 | Housing Affordability |
 | Median disposable household income | CBS StatLine 86380NED | 2024 observations, 2026 municipality classification | Housing Affordability |
-| Processed GTFS stop-frequency dataset | Public transport timetable data | 2027 sampled service periods | Public Transportation |
+| OVapi Netherlands GTFS feed, version 9800 | OVapi | Feed validity: December 25, 2026 to December 11, 2027 | Public Transportation |
 
 Different source years are retained and documented rather than presented as simultaneous observations.
 
@@ -151,17 +151,57 @@ This ratio is a descriptive indicator. It does not measure rental affordability,
 
 **Source type:** General Transit Feed Specification (GTFS) timetable data.
 
-**Reference period:** 2027 sampled scheduled service.
+**Feed publisher:** OVapi.
+
+**Publisher website:** http://www.ovapi.nl
+
+**Feed identifier:** NL.
+
+**Feed version:** 9800.
+
+**Feed language:** Dutch (`nl`).
+
+**Feed validity period:** December 25, 2026 to December 11, 2027.
+
+**Original local archive:**
+
+`data/raw/GTFS_Netherlands/mdb-1077-202612260130.zip`
+
+**Archive size:** Approximately 235.2 MB as displayed in macOS Finder.
+
+**Local archive date:** December 26, 2026.
 
 **Format documentation:**
 
 https://gtfs.org/documentation/schedule/reference/
 
-The project's processed timetable dataset contains 14,206 stop records in the wider regional network.
+### Original feed provenance
 
-**Important provenance distinction:** The GTFS specification link explains the data format. It is not a download link for the specific timetable feed used in this project.
+The original GTFS archive was retained locally under the filename:
 
-The original GTFS feed publisher, feed version, and retrieval date should be recorded alongside the raw source files when available. The processed CSV is the immediately reproducible input for the final analysis.
+`mdb-1077-202612260130.zip`
+
+Its internal `feed_info.txt` contains the following metadata:
+
+| Field | Verified value |
+|---|---|
+| `feed_publisher_name` | OVapi |
+| `feed_id` | NL |
+| `feed_publisher_url` | http://www.ovapi.nl |
+| `feed_lang` | nl |
+| `feed_start_date` | 20261225 |
+| `feed_end_date` | 20271211 |
+| `feed_version` | 9800 |
+
+These values were verified directly from the archived feed metadata.
+
+The archive filename follows a pattern consistent with Mobility Database feed identifiers, but the original distribution page and exact download URL have not been independently confirmed.
+
+The December 26, 2026 date is supported by the locally retained archive and its filename. It should not be interpreted as an independently verified download timestamp.
+
+The feed validity period describes the timetable coverage represented by the source feed. It does not imply that every route operates throughout that entire period.
+
+**Provenance limitation:** The publisher, feed identifier, version, validity period, and local source archive are documented. However, the original download endpoint remains unverified. Full source-to-output reproduction would require obtaining the same feed version and reproducing the upstream GTFS processing steps.
 
 ### Derived stop-frequency dataset
 
@@ -176,6 +216,8 @@ It includes:
 - Scheduled departures for weekday evening.
 - Scheduled departures for Saturday midday.
 - Departures per hour for each period.
+
+The project's processed timetable dataset contains 14,206 stop records in the wider regional network.
 
 ### Transit accessibility methodology
 
@@ -310,6 +352,8 @@ Final outputs are written to:
 The ranking can be reproduced from the published derived input tables.
 
 Full end-to-end reproduction of the upstream datasets requires the original CBS geographic exports, selected CBS StatLine extracts, and source GTFS feeds.
+
+The original GTFS archive is retained locally but is not included among the published final-ranking inputs.
 
 The repository distinguishes between official input observations, processed analytical datasets, and preference-based ranking decisions.
 
